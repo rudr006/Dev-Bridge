@@ -1,122 +1,161 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { Mail, Lock, User } from "lucide-react";
+import "./App.css";
+
+const API_URL = "http://localhost:8080";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [isLogin, setIsLogin] = useState(true);
+
+  const googleLogin = () => {
+    window.location.assign(`${API_URL}/oauth2/authorization/google`);
+  };
+
+  const githubLogin = () => {
+    window.location.assign(`${API_URL}/oauth2/authorization/github`);
+  };
+
+  const handleSubmit = async (e) => {
+    // Login: let the browser post the form to Spring Security,
+    // which then redirects to /hello
+    if (isLogin) return;
+
+    // Signup: send JSON to /save
+    e.preventDefault();
+    const form = e.currentTarget;
+
+    try {
+      const res = await fetch(`${API_URL}/save`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.elements.name.value,
+          email: form.elements.username.value,
+          password: form.elements.password.value,
+        }),
+      });
+
+      if (!res.ok) {
+        alert("Signup failed. This email may already be registered.");
+        return;
+      }
+
+      form.reset();
+      setIsLogin(true);
+      alert("Account created. Please log in.");
+    } catch {
+      alert("Could not reach the server. Check Spring Boot and CORS.");
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="page">
+      <div className="auth-card">
+
+        <div className="logo">
+          <h1>DevBridge</h1>
+          <p>Connect. Build. Grow.</p>
         </div>
-        <div>
-          <h1>Get started</h1>
+
+        <div className="tabs">
+          <button
+            type="button"
+            className={isLogin ? "active" : ""}
+            onClick={() => setIsLogin(true)}
+          >
+            Login
+          </button>
+
+          <button
+            type="button"
+            className={!isLogin ? "active" : ""}
+            onClick={() => setIsLogin(false)}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <div className="heading">
+          <h2>{isLogin ? "Welcome Back!" : "Create Account"}</h2>
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            {isLogin
+              ? "Login to continue to your account"
+              : "Create an account to get started"}
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+
+        <form
+          onSubmit={handleSubmit}
+          action={`${API_URL}/login`}
+          method="post"
         >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+          {!isLogin && (
+            <div className="input-group">
+              <User size={18} />
+              <input
+                name="name"
+                type="text"
+                placeholder="Full Name"
+                required
+              />
+            </div>
+          )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <div className="input-group">
+            <Mail size={18} />
+            {/* Spring Security expects the name "username" */}
+            <input
+              name="username"
+              type="email"
+              placeholder="Email Address"
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <Lock size={18} />
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+            />
+          </div>
+
+          {isLogin && (
+            <div className="forgot">
+              <a href="#">Forgot Password?</a>
+            </div>
+          )}
+
+          <button type="submit" className="submit-btn">
+            {isLogin ? "Login" : "Create Account"}
+          </button>
+
+        </form>
+
+        <div className="divider">
+          <span>OR CONTINUE WITH</span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div className="social-buttons">
+
+          <button type="button" onClick={googleLogin}>
+            <Mail size={19} />
+            Google
+          </button>
+
+          <button type="button" onClick={githubLogin}>
+            <span style={{ fontSize: "19px" }}>●</span>
+            GitHub
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
